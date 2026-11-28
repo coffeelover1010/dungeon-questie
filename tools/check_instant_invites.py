@@ -34,6 +34,16 @@ R.Settings().autoInvite=false
 D.Receive(D.prefix,"1|Zul'Farrak|48|HEALER|1|Alliance","GUILD","HiddenOff")
 assert(#invites==4 and D.peers.HiddenOff)
 -- Even failed attempts have a bounded global budget; nothing queues a retry.
+R.Settings().autoInvite=true; R.pending={}; R.autoWindow=nil; clock=clock+301
+R.Observe("CHAT_MSG_WHISPER","+ dps","RoleOffer"); assert(#invites==5)
+R.Observe("CHAT_MSG_WHISPER","+ dps","RoleOffer"); assert(#invites==5)
+R.Observe("CHAT_MSG_CHANNEL","+ dps","PublicRole"); assert(#invites==5)
+R.Observe("CHAT_MSG_WHISPER","not + dps","NegativeRole"); assert(#invites==5)
+R.Observe("CHAT_MSG_WHISPER","+ 2 dps","PairRole"); assert(#invites==5)
+R.Settings().autoInvite=false
+R.Observe("CHAT_MSG_WHISPER","+ tank","DisabledRole"); assert(#invites==5)
+R.Settings().autoInvite=true
+R.Observe("CHAT_MSG_WHISPER"," + HEALS ","HealerOffer"); assert(#invites==6)
 R.Settings().autoInvite=true; R.autoWindow=nil; R.pending={}
 local attempts=0; R.Invite=function() attempts=attempts+1; return false end
 for i=1,1000 do R.TryAutoInvite("Flood"..i,A.db.dungeon) end

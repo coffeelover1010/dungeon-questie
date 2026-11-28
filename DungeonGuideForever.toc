@@ -2,11 +2,12 @@
 ## Title: Dungeon Questie
 ## Notes: Dungeon quest checklist, rewards, prerequisites and destination navigation. /dungeons
 ## Author: Videocat
-## Version: 0.2.8
+## Version: 0.2.9
 ## SavedVariablesPerCharacter: DungeonGuideForeverDB
 ## Dependencies: QuestieDB
-## OptionalDeps: ForeverButtonControls, ShortestPathForever, TomTom, Questie
+## OptionalDeps: ForeverButtonControls, ShortestPathForever, TomTom, Questie, _DebugLog
 
+ForeverDebugLog.lua
 Libs\LibStub.lua
 Libs\CallbackHandler-1.0.lua
 Libs\LibDataBroker-1.1.lua
@@ -19,10 +20,15 @@ PreparationItems.lua
 Walkthrough.lua
 Locations.lua
 QuestLog.lua
+AutoAccept.lua
+AutoShare.lua
 Map.lua
 Navigation.lua
+WindowStyle.lua
+NearestQuest.lua
 RoutePlanner.lua
 NavigationWindow.lua
+NavigationLayout.lua
 RaidMarks.lua
 GroupFinder.lua
 QuestGroups.lua

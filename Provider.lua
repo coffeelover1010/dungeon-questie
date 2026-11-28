@@ -139,6 +139,10 @@ function A.LoadQuestData()
  end
  local ids={}; for id in pairs(baseline) do ids[#ids+1]=id end
  for _,id in ipairs(ids) do hydrate(id) end
+ -- Explicitly reviewed follow-ups may be missing from the provider's next link.
+ for id,correction in pairs(A.providerCorrections or {}) do
+  if correction.values.includeInWalkthrough then hydrate(id) end
+ end
  -- Optional breadcrumbs never become compulsory through a prerequisite list.
  for _,n in pairs(A.walkthroughs) do
   for _,field in ipairs({"all","any"}) do

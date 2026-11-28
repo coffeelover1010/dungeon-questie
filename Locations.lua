@@ -48,6 +48,11 @@ local function entrance(area)
  end
 end
 function A.DungeonEntrance(name)
+ if name=="Alcaz Prison" then
+  -- Outdoor building approach, not the underground portal or an interior objective.
+  -- https://www.ratchetreserve.com/dungeons/alcaz-prison (checked 2026-11-28)
+  return {map=1445,x=74.6,y=14.6,zone="Dustwallow Marsh",title="Alcaz Prison entrance building (approximate)",kind="entrance",source="Ratchet Reserve community entrance guide"}
+ end
  if name=="Krol'dok Stronghold" then
   -- Reported in-game entrance, checked 2026-11-22; exact portal reports vary.
   -- https://wowbocho.com/forever/dungeon/kroldok/?ui=en

@@ -1,5 +1,5 @@
 {
-  "providerVersion": "1.1.5",
+  "providerVersion": "1.1.7",
   "quests": [
     {
       "id": 96395,
@@ -617,8 +617,8 @@
       "pickupKind": "pickup",
       "mapKind": "pickup",
       "map": 1418,
-      "x": 51.39,
-      "y": 76.87,
+      "x": 51.22,
+      "y": 76.78,
       "title": "Theldurin the Lost"
     },
     {

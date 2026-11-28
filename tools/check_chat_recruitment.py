@@ -3,6 +3,7 @@ from pathlib import Path
 import runpy
 root=Path(__file__).resolve().parents[1]
 lua=runpy.run_path(str(root/'tools/check_quest_groups.py'))['lua']
+lua.execute((root/'WindowStyle.lua').read_text(encoding='utf-8'),'DungeonGuideForever',lua.globals().A)
 lua.execute((root/'RecruitmentChat.lua').read_text(encoding='utf-8'),'DungeonGuideForever',lua.globals().A)
 from lupa.lua51 import LuaRuntime
 catalog=LuaRuntime()

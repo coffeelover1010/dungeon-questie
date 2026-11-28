@@ -1,0 +1,636 @@
+{
+  "95198": {
+    "objectiveNPCs": [
+      "Theramore Guard"
+    ],
+    "objectivePin": {
+      "map": 1445,
+      "x": 66.3,
+      "y": 49.4,
+      "zone": "Dustwallow Marsh",
+      "title": "Theramore Mage Tower - upstairs guard",
+      "kind": "objective"
+    },
+    "turninPin": {
+      "map": 1445,
+      "x": 63.5,
+      "y": 42.3,
+      "zone": "Dustwallow Marsh",
+      "title": "Sully McCleary - behind Theramore graveyard",
+      "kind": "hand-in"
+    },
+    "objectiveInstructions": "Use the SI:7 Disguise Kit, then go upstairs in Theramore's mage tower (66.3, 49.4). Speak to the guard beside Archmage Tervosh and relieve him, then wait for the conversation. Keep away from Jaina so she does not remove your disguise. Return to Sully if you need a replacement disguise.",
+    "turninInstructions": "Return to Sully behind Theramore's graveyard, Dustwallow Marsh (63.5, 42.3).",
+    "checked": "2026-11-28",
+    "source": "https://www.wowhead.com/forever/quest=95198/the-return-of-the-king",
+    "fieldSources": {
+      "objectivePin": "https://outof.games/realms/forever/npc/261485-theramore-guard/",
+      "objectiveNPCs": "https://outof.games/realms/forever/npc/261485-theramore-guard/",
+      "turninPin": "https://foreverquestlog.com/quests/95198/"
+    },
+    "reviewNote": "Quest text and firsthand Wowhead comment establish disguise and guard interaction. Guard position corroborates the tower location; pin is a zone coordinate, not interior floor navigation. No level or chain changes."
+  },
+  "95196": {
+    "objectiveNPCs": [
+      "Sully McCleary"
+    ],
+    "objectivePin": {
+      "map": 1445,
+      "x": 63.5,
+      "y": 42.3,
+      "zone": "Dustwallow Marsh",
+      "title": "Sully McCleary - behind Theramore graveyard",
+      "kind": "objective"
+    },
+    "turninPin": {
+      "map": 1445,
+      "x": 63.5,
+      "y": 42.3,
+      "zone": "Dustwallow Marsh",
+      "title": "Sully McCleary - behind Theramore graveyard",
+      "kind": "hand-in"
+    },
+    "objectiveInstructions": "Let Sully leave the inn, then meet him behind the graveyard outside Theramore, Dustwallow Marsh (63.5, 42.3).",
+    "turninInstructions": "Speak with Sully behind the graveyard outside Theramore, Dustwallow Marsh (63.5, 42.3).",
+    "checked": "2026-11-28",
+    "source": "https://foreverquestlog.com/quests/95196/",
+    "reviewNote": "The screenshot confirms this active objective and the instruction to meet behind the graveyard. Add the independently sourced destination, distinct from the previous inn step; retain pickup and levels."
+  },
+  "95194": {
+    "objectiveNPCs": [
+      "Sully McCleary"
+    ],
+    "objectivePin": {
+      "map": 1445,
+      "x": 66.2,
+      "y": 45.1,
+      "zone": "Dustwallow Marsh",
+      "title": "Sully McCleary - Theramore inn",
+      "kind": "objective"
+    },
+    "turninPin": {
+      "map": 1445,
+      "x": 66.2,
+      "y": 45.1,
+      "zone": "Dustwallow Marsh",
+      "title": "Sully McCleary - Theramore inn",
+      "kind": "hand-in"
+    },
+    "objectiveInstructions": "Speak with Sully McCleary inside Theramore's inn, Dustwallow Marsh (66.2, 45.1).",
+    "turninInstructions": "Report to Sully McCleary inside Theramore's inn, Dustwallow Marsh (66.2, 45.1).",
+    "checked": "2026-11-28",
+    "source": "https://foreverquestlog.com/quests/95194/",
+    "reviewNote": "Player screenshot shows the active Find Shaw's Agent objective has no mapped destination. Add the quest-specific inn location; Sully's later coastal location belongs to subsequent steps. Inn confirmed by the screenshot's original quest text. Minimum level unchanged."
+  },
+  "96335": {
+    "pickup": "Mason Connery, chained at the end of Alcaz Prison. Accept his quest before killing The Questioner.",
+    "turnin": "Mason Connery inside Alcaz Prison.",
+    "objectives": [
+      "After accepting Mason's quest, defeat The Questioner and bring the Ornate Shackle Key back to Mason."
+    ],
+    "pickupInside": true,
+    "pickupUnknown": false,
+    "unverifiedChain": false,
+    "requirementsNote": null,
+    "prereqs": [],
+    "all": [],
+    "any": [],
+    "checked": "2026-11-28",
+    "source": "https://www.wowhead.com/forever/guide/alcaz-operative-disguise-toy-secret-walkthrough",
+    "reviewNote": "Replaces unknown pickup and chain with the independently tested secret route. The secret starts inside the dungeon, not with Shaw's separate Theramore storyline. Minimum level unchanged.",
+    "objectivePin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "objectiveInstructions": "Accept from Mason first; kill The Questioner, then return his key to Mason. Map marker: outdoor entrance approach only.",
+    "objectiveNPCs": [
+      "The Questioner"
+    ],
+    "turninPin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "turninInstructions": "Return to Mason Connery inside Alcaz Prison."
+  },
+  "96337": {
+    "pickup": "Mason Connery inside Alcaz Prison, after freeing him.",
+    "turnin": "Connery's Trunk beneath the loose floorboards upstairs in Moonbrook's inn, Westfall (43.4, 67.8).",
+    "objectives": [
+      "Find the loose floorboards upstairs in Moonbrook's inn, Westfall (43.4, 67.8). Collect and keep the Document Box for State Secrets."
+    ],
+    "pickupInside": true,
+    "pickupUnknown": false,
+    "unverifiedChain": false,
+    "requirementsNote": null,
+    "prereqs": [
+      96335
+    ],
+    "all": [
+      96335
+    ],
+    "any": [],
+    "checked": "2026-11-28",
+    "source": "https://www.wowhead.com/forever/guide/alcaz-operative-disguise-toy-secret-walkthrough",
+    "reviewNote": "Replaces unverified treasure route with Mason -> Moonbrook. Minimum level unchanged.",
+    "objectivePin": {
+      "map": 1436,
+      "x": 43.4,
+      "y": 67.8,
+      "title": "Moonbrook inn - upstairs floorboards",
+      "zone": "Westfall",
+      "kind": "objective"
+    },
+    "objectiveInstructions": "Open the loose floorboards upstairs in Moonbrook inn. Keep the Document Box.",
+    "objectiveNPCs": [],
+    "turninPin": {
+      "map": 1436,
+      "x": 43.4,
+      "y": 67.8,
+      "title": "Moonbrook inn - upstairs floorboards",
+      "zone": "Westfall",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Open the loose floorboards upstairs in Moonbrook inn. Keep the Document Box."
+  },
+  "96377": {
+    "pickup": "Renzik \"The Shiv\"; bring the Document Box from More Valuable Than Gold.",
+    "objectives": [
+      "Bring the Document Box to Renzik \"The Shiv\" in Stormwind's SI:7 building."
+    ],
+    "pickupInside": false,
+    "pickupUnknown": false,
+    "unverifiedChain": false,
+    "requirementsNote": null,
+    "prereqs": [
+      96337
+    ],
+    "all": [
+      96337
+    ],
+    "any": [],
+    "checked": "2026-11-28",
+    "source": "https://www.wowhead.com/forever/guide/alcaz-operative-disguise-toy-secret-walkthrough",
+    "reviewNote": "Renzik is correct, but the pickup needs the Document Box after Mason's treasure quest. Minimum level 48 unchanged; quest level is 53.",
+    "objectivePin": {
+      "map": 1453,
+      "x": 78.3,
+      "y": 71.1,
+      "title": "Renzik \"The Shiv\"",
+      "zone": "Stormwind City",
+      "kind": "objective"
+    },
+    "objectiveInstructions": "Bring the Document Box to Renzik \"The Shiv\".",
+    "objectiveNPCs": [
+      "Renzik \"The Shiv\""
+    ],
+    "turninPin": {
+      "map": 1453,
+      "x": 78.3,
+      "y": 71.1,
+      "title": "Renzik \"The Shiv\"",
+      "zone": "Stormwind City",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Bring the Document Box to Renzik \"The Shiv\".",
+    "pickupNPCs": [
+      "Renzik \"The Shiv\""
+    ],
+    "turnin": "Renzik \"The Shiv\"",
+    "turninNPCs": [
+      "Renzik \"The Shiv\""
+    ]
+  },
+  "96379": {
+    "pickup": "Rix Xizzix; bring the Document Box from More Valuable Than Gold.",
+    "objectives": [
+      "Bring the Document Box to Rix Xizzix in Booty Bay."
+    ],
+    "pickupInside": false,
+    "pickupUnknown": false,
+    "unverifiedChain": false,
+    "requirementsNote": null,
+    "prereqs": [
+      96337
+    ],
+    "all": [
+      96337
+    ],
+    "any": [],
+    "checked": "2026-11-28",
+    "source": "https://www.wowhead.com/forever/guide/alcaz-operative-disguise-toy-secret-walkthrough",
+    "reviewNote": "Retains the previously reviewed Rix variant identity and adds the independently verified Document Box route. Does not infer mutual exclusion or change the unverified Nazgrel variant.",
+    "objectivePin": {
+      "map": 1434,
+      "x": 28.5,
+      "y": 75.8,
+      "title": "Rix Xizzix",
+      "zone": "Stranglethorn Vale",
+      "kind": "objective"
+    },
+    "objectiveInstructions": "Bring the Document Box to Rix Xizzix.",
+    "objectiveNPCs": [
+      "Rix Xizzix"
+    ],
+    "turninPin": {
+      "map": 1434,
+      "x": 28.5,
+      "y": 75.8,
+      "title": "Rix Xizzix",
+      "zone": "Stranglethorn Vale",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Bring the Document Box to Rix Xizzix.",
+    "pickupNPCs": [
+      "Rix Xizzix"
+    ],
+    "turnin": "Rix Xizzix",
+    "turninNPCs": [
+      "Rix Xizzix"
+    ]
+  },
+  "95263": {
+    "objectivePin": {
+      "map": 1445,
+      "x": 63.5,
+      "y": 42.3,
+      "title": "Sully McCleary - behind Theramore graveyard",
+      "zone": "Dustwallow Marsh",
+      "kind": "objective"
+    },
+    "objectiveInstructions": "Report to Sully behind Theramore graveyard.",
+    "checked": "2026-11-28",
+    "source": "https://mygameacademia.com/forever/dungeon/alcaz-prison",
+    "objectiveNPCs": [
+      "Sully McCleary"
+    ],
+    "turninPin": {
+      "map": 1445,
+      "x": 63.5,
+      "y": 42.3,
+      "title": "Sully McCleary - behind Theramore graveyard",
+      "zone": "Dustwallow Marsh",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Report to Sully behind Theramore graveyard."
+  },
+  "95264": {
+    "objectivePin": {
+      "map": 1453,
+      "x": 78.3,
+      "y": 70.7,
+      "title": "Master Mathias Shaw - SI:7",
+      "zone": "Stormwind City",
+      "kind": "objective"
+    },
+    "objectiveInstructions": "Report to Master Mathias Shaw at SI:7 in Stormwind.",
+    "checked": "2026-11-28",
+    "source": "https://forever-xp.com/quests/95264/",
+    "objectiveNPCs": [
+      "Master Mathias Shaw"
+    ],
+    "turninPin": {
+      "map": 1453,
+      "x": 78.3,
+      "y": 70.7,
+      "title": "Master Mathias Shaw - SI:7",
+      "zone": "Stormwind City",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Report to Master Mathias Shaw at SI:7 in Stormwind.",
+    "includeInWalkthrough": true,
+    "name": "Shaw Needs To Know",
+    "all": [
+      95263
+    ],
+    "prereqs": [
+      95263
+    ],
+    "any": [],
+    "pickup": "Sully McCleary",
+    "pickupNPCs": [
+      "Sully McCleary"
+    ],
+    "turnin": "Master Mathias Shaw",
+    "turninNPCs": [
+      "Master Mathias Shaw"
+    ],
+    "unverifiedChain": false,
+    "minLevel": 48,
+    "faction": "Alliance",
+    "reviewNote": "Explicitly include the independently reviewed final follow-up: the installed provider does not link it from Somber News."
+  },
+  "95262": {
+    "objectivePin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "objectiveInstructions": "Inside Alcaz Prison, read the Perfumed Note beside Blazeroar. Map marker: outdoor entrance approach only.",
+    "checked": "2026-11-28",
+    "source": "https://mygameacademia.com/forever/dungeon/alcaz-prison",
+    "objectiveNPCs": [],
+    "turninPin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "turninInstructions": "Inside Alcaz Prison, read the Perfumed Note beside Blazeroar."
+  },
+  "95454": {
+    "objectivePin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "objectiveInstructions": "Inside Alcaz Prison, read the Perfumed Note beside Blazeroar. Map marker: outdoor entrance approach only.",
+    "checked": "2026-11-28",
+    "source": "https://mygameacademia.com/forever/dungeon/alcaz-prison",
+    "objectiveNPCs": [],
+    "turninPin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "turninInstructions": "Inside Alcaz Prison, read the Perfumed Note beside Blazeroar."
+  },
+  "95309": {
+    "objectivePin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "objectiveInstructions": "Inside Alcaz Prison, find Commander Folkar behind Katerina the Cleaner. Map marker: outdoor entrance approach only.",
+    "checked": "2026-11-28",
+    "source": "https://mygameacademia.com/forever/dungeon/alcaz-prison",
+    "objectiveNPCs": [
+      "Commander Folkar"
+    ],
+    "turninPin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "turninInstructions": "Inside Alcaz Prison, find Commander Folkar behind Katerina the Cleaner."
+  },
+  "96369": {
+    "objectivePin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "objectiveInstructions": "Inside Alcaz Prison, return to Commander Folkar behind Katerina the Cleaner. Map marker: outdoor entrance approach only.",
+    "checked": "2026-11-28",
+    "source": "https://mygameacademia.com/forever/dungeon/alcaz-prison",
+    "objectiveNPCs": [
+      "Commander Folkar"
+    ],
+    "turninPin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "turninInstructions": "Inside Alcaz Prison, return to Commander Folkar behind Katerina the Cleaner."
+  },
+  "96381": {
+    "objectivePin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "objectiveInstructions": "Inside Alcaz Prison, kill the required naga and loot Tidemistress Ca'zass's head. Map marker: outdoor entrance approach only.",
+    "checked": "2026-11-28",
+    "source": "https://mygameacademia.com/forever/dungeon/alcaz-prison",
+    "objectiveNPCs": [
+      "Tidemistress Ca'zass"
+    ],
+    "turninPin": {
+      "map": 1445,
+      "x": 63.5,
+      "y": 42.3,
+      "title": "Sully McCleary - behind Theramore graveyard",
+      "zone": "Dustwallow Marsh",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Return to Sully behind Theramore graveyard."
+  },
+  "96332": {
+    "objectivePin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "objectiveInstructions": "Inside Alcaz Prison, kill the required naga and loot Tidemistress Ca'zass's head. Map marker: outdoor entrance approach only.",
+    "checked": "2026-11-28",
+    "source": "https://mygameacademia.com/forever/dungeon/alcaz-prison",
+    "objectiveNPCs": [
+      "Tidemistress Ca'zass"
+    ],
+    "turninPin": {
+      "map": 1445,
+      "x": 70.3,
+      "y": 19.1,
+      "title": "Sergeant Ulka - Alcaz Island (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Return to Sergeant Ulka on Alcaz Island."
+  },
+  "96334": {
+    "objectivePin": {
+      "map": 1445,
+      "x": 74.6,
+      "y": 14.6,
+      "title": "Alcaz Prison entrance building (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "entrance"
+    },
+    "objectiveInstructions": "Collect Blood Red Bandanas from Defias inside Alcaz Prison. Map marker: outdoor entrance approach only.",
+    "checked": "2026-11-28",
+    "source": "https://mygameacademia.com/forever/dungeon/alcaz-prison",
+    "objectiveNPCs": [],
+    "turninInstructions": "Return to Eitrigg in Orgrimmar."
+  },
+  "95283": {
+    "objectivePin": {
+      "map": 1445,
+      "x": 35.2,
+      "y": 30.7,
+      "title": "Nazeer Bloodpike - Brackenwall Village",
+      "zone": "Dustwallow Marsh",
+      "kind": "objective"
+    },
+    "objectiveInstructions": "Speak with Nazeer Bloodpike in Brackenwall Village.",
+    "checked": "2026-11-28",
+    "source": "https://foreverquestlog.com/quests/95284/",
+    "objectiveNPCs": [
+      "Nazeer Bloodpike"
+    ],
+    "turninPin": {
+      "map": 1445,
+      "x": 35.2,
+      "y": 30.7,
+      "title": "Nazeer Bloodpike - Brackenwall Village",
+      "zone": "Dustwallow Marsh",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Speak with Nazeer Bloodpike in Brackenwall Village."
+  },
+  "95284": {
+    "objectivePin": {
+      "map": 1445,
+      "x": 70.3,
+      "y": 19.1,
+      "title": "Sergeant Ulka - Alcaz Island (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "objective"
+    },
+    "objectiveInstructions": "Speak with Sergeant Ulka on Alcaz Island.",
+    "checked": "2026-11-28",
+    "source": "https://mygameacademia.com/forever/dungeon/alcaz-prison",
+    "objectiveNPCs": [
+      "Sergeant Ulka"
+    ],
+    "turninPin": {
+      "map": 1445,
+      "x": 70.3,
+      "y": 19.1,
+      "title": "Sergeant Ulka - Alcaz Island (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Speak with Sergeant Ulka on Alcaz Island.",
+    "reviewNote": "Uses the island coordinate from the dungeon guide. Wowhead news gives 33.4, 38 while labelling Alcaz Island; that coordinate is inconsistent with the island and is not adopted. Live confirmation pending."
+  },
+  "95285": {
+    "objectivePin": {
+      "map": 1445,
+      "x": 70.3,
+      "y": 19.1,
+      "title": "Sergeant Ulka - Alcaz Island (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "objective"
+    },
+    "objectiveInstructions": "Speak with Sergeant Ulka on Alcaz Island.",
+    "checked": "2026-11-28",
+    "source": "https://mygameacademia.com/forever/dungeon/alcaz-prison",
+    "objectiveNPCs": [
+      "Sergeant Ulka"
+    ],
+    "turninPin": {
+      "map": 1445,
+      "x": 70.3,
+      "y": 19.1,
+      "title": "Sergeant Ulka - Alcaz Island (approximate)",
+      "zone": "Dustwallow Marsh",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Speak with Sergeant Ulka on Alcaz Island.",
+    "reviewNote": "Uses the island coordinate from the dungeon guide. Wowhead news gives 33.4, 38 while labelling Alcaz Island; that coordinate is inconsistent with the island and is not adopted. Live confirmation pending."
+  },
+  "95483": {
+    "objectivePin": {
+      "map": 1454,
+      "x": 32,
+      "y": 37.8,
+      "title": "Thrall",
+      "zone": "Orgrimmar",
+      "kind": "objective"
+    },
+    "objectiveInstructions": "Report to Thrall in Orgrimmar.",
+    "checked": "2026-11-28",
+    "source": "https://mygameacademia.com/forever/dungeon/alcaz-prison",
+    "objectiveNPCs": [
+      "Thrall"
+    ],
+    "turninPin": {
+      "map": 1454,
+      "x": 32,
+      "y": 37.8,
+      "title": "Thrall",
+      "zone": "Orgrimmar",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Report to Thrall in Orgrimmar."
+  },
+  "96376": {
+    "objectivePin": {
+      "map": 1454,
+      "x": 32.3,
+      "y": 36,
+      "title": "Nazgrel",
+      "zone": "Orgrimmar",
+      "kind": "objective"
+    },
+    "objectiveInstructions": "Bring the Document Box to Nazgrel.",
+    "checked": "2026-11-28",
+    "source": "https://www.wowhead.com/forever/quest=96376/state-secrets",
+    "objectiveNPCs": [
+      "Nazgrel"
+    ],
+    "turninPin": {
+      "map": 1454,
+      "x": 32.3,
+      "y": 36,
+      "title": "Nazgrel",
+      "zone": "Orgrimmar",
+      "kind": "hand-in"
+    },
+    "turninInstructions": "Bring the Document Box to Nazgrel.",
+    "pickup": "Nazgrel; bring the Document Box from More Valuable Than Gold.",
+    "pickupNPCs": [
+      "Nazgrel"
+    ],
+    "turnin": "Nazgrel",
+    "turninNPCs": [
+      "Nazgrel"
+    ],
+    "prereqs": [
+      96337
+    ],
+    "all": [
+      96337
+    ],
+    "any": [],
+    "pickupUnknown": false,
+    "unverifiedChain": false,
+    "requirementsNote": null
+  }
+}

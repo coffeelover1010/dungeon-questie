@@ -1,3 +1,5 @@
+-- ForeverDebugLog event tracing (names only; throttled).
+local _fdAddon = ...
 local _,A=...
 local D={peers={},prefix="DQuestieParty1",channel="DungeonQuestie",status="Collecting quests"}; A.PartyDiscovery=D
 local function now() return GetTime() end
@@ -72,10 +74,11 @@ function D.Tick()
  if not s.findPlayers then
   D.readyDungeon=nil; D.status="Discovery off"; renderStatus(); return
  end
- local ready=D.Ready(dungeon)
+ -- Availability expresses the player's choice, independently of quest preparation.
+ local ready=type(dungeon)=="string" and dungeon~=""
  local members=math.max(1,A.Safe(GetNumGroupMembers) or 0)
  local leader=members==1 or A.Safe(UnitIsGroupLeader,"player")
- D.status=not s.available and "Not available" or not ready and "Collecting quests" or members>=5 and "Party full" or "Ready to run"
+ D.status=not s.available and "Not available" or not ready and "Select a dungeon" or members>=5 and "Party full" or "Available for dungeon"
  D.readyDungeon=ready and s.available and members<5 and not A.Safe(IsInRaid) and dungeon or nil
  renderStatus()
  if not s.findPlayers or not D.readyDungeon then return end
@@ -148,7 +151,7 @@ function D.Receive(prefix,payload,channel,sender,_,_,localID,channelName)
  if not old and count>=50 then return end
  D.peers[sender]={name=sender,dungeon=dungeon,level=level,role=role,members=members,at=time}
  if not old and (not D.lastOffer or time-D.lastOffer>=120) then
-  D.lastOffer=time; A.Print("Ready players found for "..dungeon..". Open Ready players in Find Group or chat matches.")
+  D.lastOffer=time; A.Print("Available players found for "..dungeon..". Open Available players in Find Group or chat matches.")
  end
  -- Only explicitly enabled recruitment may invite a matching solo player.
  if members==1 and A.ChatRecruitment.TryAutoInvite then A.ChatRecruitment.TryAutoInvite(sender,dungeon) end
@@ -169,13 +172,13 @@ function D.ToggleAvailable()
 end
 function D.AddMenu(root,dungeon)
  local peers=D.List(dungeon)
- if #peers==0 then root:CreateTitle("No ready players found yet"); return end
- root:CreateTitle("Ready players")
+ if #peers==0 then root:CreateTitle("No available players found yet"); return end
+ root:CreateTitle("Available players")
  for i=1,math.min(20,#peers) do
   local peer=peers[i]
   local role=({TANK="Tank",HEALER="Healer",DAMAGER="DPS",NONE="Role unknown"})[peer.role]
   local sub=root:CreateButton(peer.name.." - "..role.." ("..peer.level..")")
-  sub:CreateTitle(peer.members>1 and ("Group: "..peer.members.."/5") or "Ready to run")
+  sub:CreateTitle(peer.members>1 and ("Group: "..peer.members.."/5") or "Available for dungeon")
   sub:CreateButton("Whisper",function()
    if not settings().findPlayers or D.peers[peer.name]~=peer or now()-peer.at>180 then A.Print("Player availability changed. Refresh the list."); return end
    local open=ChatFrameUtil and ChatFrameUtil.OpenChat or ChatFrame_OpenChat
@@ -191,6 +194,8 @@ function D.Show(owner,dungeon)
 end
 local frame=CreateFrame("Frame")
 for _,event in ipairs({"CHAT_MSG_ADDON","PLAYER_LOGIN","GROUP_ROSTER_UPDATE","PLAYER_ROLES_ASSIGNED","PLAYER_GUILD_UPDATE"}) do frame:RegisterEvent(event) end
-frame:SetScript("OnEvent",function(_,event,...)
+frame:SetScript("OnEvent",function(_, event, ...)
+    if _G.ForeverDebugLog then _G.ForeverDebugLog.Event(_fdAddon, "PartyDiscovery.lua", event) end
+
  if event=="CHAT_MSG_ADDON" then D.Receive(...) else D.Changed() end
 end)

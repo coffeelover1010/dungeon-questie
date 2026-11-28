@@ -221,3 +221,53 @@ row.entry=nil; row.OnClick(); assert(navigated==1 and rebuilt==1)
 N.Go,A.RefreshRouteWindow,R.Recalculate=go,refresh,recalculate
 print("PASS: whole-row navigation and quest inclusion clicks; empty and blocked rows do nothing")
 ''')
+
+lua.execute(r'''
+local go=A.Navigation.Go
+local target={id=1,name="Destination",explicit=true,mapOnly=true,pin={map=1453,x=10,y=20}}
+A.window:Show()
+A.Navigation.Go=function() return false end
+assert(A.Navigate(target)==false and A.window:IsShown())
+A.Navigation.Go=function() return true end
+assert(A.Navigate(target)==true and A.window:IsShown())
+A.Navigation.Go=go
+print("PASS: navigation keeps the window available after success")
+''')
+
+lua.execute(r'''
+local N=A.Navigation
+local arrow,block=false,false
+TomTomCrazyArrow={Hide=function() arrow=false end,GetFrameLevel=function() return 10 end}
+TomTomBlock={Hide=function() block=false end}
+local distance,valid=100,true
+TomTom={profile={arrow={enable=false},block={enable=false}},
+ ShowHideCrazyArrow=function() arrow=true end,ShowHideCoordBlock=function() block=true end,
+ IsValidWaypoint=function() return valid end,IsCrazyArrowEmpty=function() return false end,
+ GetDistanceToWaypoint=function() return distance end,RemoveWaypoint=function() end}
+N.current=nil; N.UpdateTomTomVisibility(); assert(not arrow and not block)
+N.current={}; N.provider="tomtom"; A.tomtom={}; A.collection=nil
+N.UpdateTomTomVisibility(); assert(not arrow and not block and N.current)
+A.db.navigationArrowWindow=true
+N.UpdateTomTomVisibility(); assert(arrow and block)
+N.navigationExpanded=true; N.UpdateTomTomVisibility(); assert(arrow and block)
+A.db.navigationArrowWindow=false; N.UpdateTomTomVisibility(); assert(not arrow and not block and N.current)
+A.db.navigationArrowWindow=true; N.UpdateTomTomVisibility(); assert(arrow and block)
+assert(TomTom.profile.arrow.enable==false and TomTom.profile.block.enable==false)
+distance=10; N.UpdateTomTomVisibility(); assert(arrow and block and N.current,"proximity must not cancel navigation")
+distance=100; N.current={}; A.tomtom={}; N.UpdateTomTomVisibility(); assert(arrow and block)
+valid=false; N.UpdateTomTomVisibility(); assert(not arrow and not block and not N.current)
+print("PASS: DQ TomTom retains navigation nearby, handles removal and preserves preferences")
+''')
+
+lua.execute(r'''
+local go=A.Navigation.Go
+A.Navigation.Go=function() return true end
+A.db.navigationDocked=false; A.window:Show()
+assert(A.Navigate({explicit=true,mapOnly=true,pin={map=1453,x=10,y=20}}))
+assert(A.window:IsShown())
+A.db.navigationDocked=true
+A.Navigate({explicit=true,mapOnly=true,pin={map=1453,x=10,y=20}})
+assert(A.window:IsShown())
+A.Navigation.Go=go
+print("PASS: legacy docking preference has no effect on navigation")
+''')

@@ -33,4 +33,18 @@ C_QuestLog.UnitIsRelatedToActiveQuest=function() return true end
 issecretvalue=function(v) return v==true end
 M.Refresh(); assert(not M.badges[plate]:IsShown())
 print("PASS: automatic quest nameplate badges, combat updates, completion, recycling, opt-out, dead units, unavailable API and secret values")
+issecretvalue=nil
+local targetGUID,plateGUID="Creature-1","Creature-1"
+UnitGUID=function(unit) return unit=="target" and targetGUID or plateGUID end
+UnitName=function() return "Sully McCleary" end
+M.MarkSelected("/targetexact Sully McCleary")
+assert(M.arrows[plate]:IsShown())
+M.RemoveUnit("nameplate1"); assert(not M.arrows[plate]:IsShown())
+plateGUID="Creature-2"; M.AddUnit("nameplate1"); assert(not M.arrows[plate]:IsShown())
+plateGUID="Creature-1"; M.Refresh(); assert(M.arrows[plate]:IsShown())
+M.MarkSelected("/targetexact Another NPC"); assert(not M.arrows[plate]:IsShown())
+M.MarkSelected("/targetexact Sully McCleary")
+targetGUID="Creature-3"; M.events.OnEvent(nil,"PLAYER_TARGET_CHANGED")
+assert(not M.arrows[plate]:IsShown())
+print("PASS: selected NPC arrow, failed targeting, recycled plates and target changes; shared raid markers untouched")
 ''')

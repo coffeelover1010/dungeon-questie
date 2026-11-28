@@ -62,6 +62,36 @@ function A.NavigateMap(q)
 end
 -- Legacy callers share the provider layer once Navigation.lua has loaded.
 A.Navigate=A.NavigateMap
+function A.EnsureWorldMapDQButton()
+ local map=WorldMapFrame
+ if not map or A.worldMapDQButton then return end
+   local dq=CreateFrame("Button",nil,map)
+   dq:SetFrameLevel(map:GetFrameLevel()+40)
+   dq:SetSize(31,31); dq:SetPoint("TOPRIGHT",map,"TOPRIGHT",-70,-34)
+   dq:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+   dq.icon=dq:CreateTexture(nil,"ARTWORK")
+   dq.icon:SetSize(54*26/64,54*26/64); dq.icon:SetPoint("CENTER")
+   dq.icon:SetTexture("Interface\\LFGFrame\\LFGIcon-Dungeon")
+   local mask=dq:CreateMaskTexture(nil,"ARTWORK")
+   mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask","CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+   mask:SetAllPoints(dq.icon); dq.icon:AddMaskTexture(mask)
+   dq.faceMask=mask
+   dq.border=dq:CreateTexture(nil,"OVERLAY")
+   dq.border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+   dq.border:SetSize(54,54)
+   dq.border:SetPoint("TOPLEFT",dq,"CENTER",-54*20/64,54*19/64)
+   A.worldMapDQButton=dq
+   dq:SetScript("OnClick",function()
+    A.db.worldMapDQ=A.db.worldMapDQ==false
+    A.RefreshPins()
+   end)
+   dq:SetScript("OnEnter",function(self)
+    GameTooltip:SetOwner(self,"ANCHOR_LEFT"); GameTooltip:AddLine("Dungeon Questie")
+    GameTooltip:AddLine(A.db.worldMapDQ==false and "Click to show DQ map markers." or "Click to hide DQ map markers.",1,1,1,true)
+    GameTooltip:AddLine("Show or hide Dungeon Questie navigation markers on the world map.",0.8,0.8,0.8,true); GameTooltip:Show()
+   end)
+   dq:SetScript("OnLeave",function() GameTooltip:Hide() end)
+end
 function A.RefreshPins()
  -- Re-resolve selected locations after acceptance, objective completion or hand-in.
  -- Never leave an old arrow pointing at a previous step.
@@ -76,6 +106,8 @@ function A.RefreshPins()
  end
  local map=WorldMapFrame
  if not A.db or not map or not map:IsShown() or not map.GetCanvas or not map.GetMapID then for _,p in ipairs(pins) do p:Hide() end; return 0 end
+ A.EnsureWorldMapDQButton()
+ if A.db.worldMapDQ==false then for _,p in ipairs(pins) do p:Hide() end; return 0 end
  local canvas=map:GetCanvas(); if not canvas then for _,p in ipairs(pins) do p:Hide() end; return 0 end
  local mapID=map:GetMapID(); local groups={}; local order={}
  local candidates={}

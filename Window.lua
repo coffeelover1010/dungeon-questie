@@ -1,3 +1,5 @@
+-- ForeverDebugLog event tracing (names only; throttled).
+local _fdAddon = ...
 local CreateFrame = ForeverButtonControls and ForeverButtonControls:Factory("DungeonGuideForever","Dungeon Questie","Window",false) or function(...) return _G.CreateFrame(...) end
 local _, A = ...
 A.labels={done="TURNED IN",ready="READY TO TURN IN",active="IN QUEST LOG",restricted="NOT ELIGIBLE",level="LEVEL TOO LOW",prereq="EARLIER QUEST LISTED IN GUIDE",unknown="SCAN UNAVAILABLE",todo="TO PICK UP"}
@@ -68,7 +70,14 @@ function A.DisplayText(value)
  return table.concat(lines,"\n")
 end
 function A.DataWarning(q,n,phase)
- -- Source confidence stays in research records; quest state and readiness supply guidance.
+ local current=n or q
+ local drop=current and A.dungeonDropPickups and A.dungeonDropPickups[current.id]
+ if drop and drop.outside and not A.log[current.id] and A.Completed(current.id)~=true then
+  return drop.warning or ("Outside\nLoot the quest-starting item outside the instance at "..drop.dungeon..".")
+ end
+ if current and A.dungeonSiteObjectives and A.dungeonSiteObjectives[current.id] then
+  return "Outside\nObjectives are at the "..A.dungeonSiteObjectives[current.id].." site, outside the instance portal."
+ end
  return nil
 end
 local function warningIcon(parent)
@@ -124,10 +133,17 @@ function A.QuestTurnInSummary(q)
 end
 function A.DungeonInstruction(q)
  if A.Completed(q.id)==true then return "Completed", A.QuestTurnInSummary(q) end
- if A.log[q.id] and A.log[q.id].complete then return "Objectives finished", A.QuestTurnInSummary(q) end
+ if A.log[q.id] and A.log[q.id].complete then
+  local ready,reason=A.RunReadiness(q)
+  if ready then return "Ready for dungeon",reason end
+  return "Objectives finished", A.QuestTurnInSummary(q)
+ end
  if A.DungeonWorkFinished(q) then return "Objectives finished", A.QuestTurnInSummary(q) end
  if A.log[q.id] then
-  if A.RunReadiness(q) then return "Ready for dungeon", "Continue inside the dungeon." end
+  if A.RunReadiness(q) then
+   local site=A.dungeonSiteObjectives and A.dungeonSiteObjectives[q.id]
+   return "Ready for dungeon",site and ("Complete the objectives outside the instance, at the "..site.." site.") or "Continue inside the dungeon."
+  end
   return "Active", A.QuestTurnInSummary(q)
  end
  if not A.WalkStep then return "Readiness unknown", "Check the quest details before entering." end
@@ -139,12 +155,19 @@ function A.DungeonInstruction(q)
   local pin=n.pin or record.pin or known.pin
   local zone=n.pickupZone or record.pickupZone or known.pickupZone or (n.pickupInside and (known.dungeons or q.dungeons or {})[1]) or (pin and pin.zone)
   local pickup=pickupSource(n)
+  local drop=A.dungeonDropPickups and A.dungeonDropPickups[n.id]
+  if drop and (phase=="pickup" or phase=="inside") then
+   return A.RunReadiness(q) and "Ready for dungeon" or "Pick up quest",drop.instruction.."\nLocation: "..drop.dungeon
+  end
   local instruction=pickup and ("Accept: "..n.name.." from "..(pickup or "the quest giver")) or ("Pickup: "..(pickup or "See quest details."))
   if zone and zone~="" then instruction=instruction.."\nZone: "..zone end
   return A.RunReadiness(q) and "Ready for dungeon" or "Pick up quest",instruction
  end
- if phase=="active" then return n.id==q.id and "Active" or "Preparation needed", A.QuestTurnInSummary(n) end
- if phase=="ready" then return "Preparation needed", A.QuestTurnInSummary(n) end
+ if phase=="active" or phase=="ready" then
+  local ready,reason=A.RunReadiness(q)
+  if ready then return "Ready for dungeon",reason or "Continue inside the dungeon." end
+  return phase=="active" and n.id==q.id and "Active" or "Preparation needed", A.QuestTurnInSummary(n)
+ end
  if phase=="blocked" then return "Preparation needed", note or "Check the quest requirements." end
  return "Readiness unknown", "Check the quest details before entering."
 end
@@ -268,6 +291,9 @@ function A.UpdateTargetAction(f)
  if not f.targetAction then
   local b=iconButton(UIParent,"Target quest giver","Interface\\Icons\\Ability_Hunter_SniperShot",0,0,nil,"SecureActionButtonTemplate,SecureHandlerStateTemplate")
   f.targetAction=b; b:RegisterForClicks("AnyUp","AnyDown"); b:SetAttribute("type","macro")
+  b:SetScript("PostClick",function(self)
+   if A.RaidMarks and A.RaidMarks.MarkSelected then A.RaidMarks.MarkSelected(self.macro) end
+  end)
   b:SetAttribute("_onstate-combat",'if newstate == "combat" then self:Hide() end')
   RegisterStateDriver(b,"combat","[combat] combat; peace")
   b:Hide()
@@ -289,14 +315,15 @@ function A.UpdateTargetAction(f)
 end
 -- Never parse item/object/prose locations as NPC names.
 function A.QuestGiverMacro(q,phase)
- if not q or (phase~="pickup" and phase~="inside" and phase~="ready") then return nil end
+ if not q or (phase~="pickup" and phase~="inside" and phase~="ready" and phase~="active" and phase~="packed") then return nil end
  local n=(A.walkthroughs or {})[q.id] or q
- local field=phase=="ready" and "turnin" or "pickup"
+ local active=phase=="active" or phase=="packed"
+ local field=active and "objective" or phase=="ready" and "turnin" or "pickup"
  local location=n[field] or q[field] or ""
  local names=n[field.."NPCs"] or {}
  local commands,labels={},{}
  for _,name in ipairs(names) do
-  if type(name)=="string" and name~="" and not name:find("[%c%[%]/;]") and location:find(name,1,true) then
+  if type(name)=="string" and name~="" and not name:find("[%c%[%]/;]") and (active or location:find(name,1,true)) then
    commands[#commands+1]="/targetexact "..name; labels[#labels+1]=name
   end
  end
@@ -396,6 +423,7 @@ function A.QuestLogWords(q)
  return lines
 end
 local function details()
+ if A.window and A.window.navigationCompact then return end
  local f=A.window; local q=selected
  f.detailTitle:SetShown(not A.db.detailsCollapsed or f.compactQuestPage)
  for _,b in ipairs(rewardButtons) do b:Hide() end
@@ -406,6 +434,7 @@ local function details()
  if A.MapLocation then mapTarget,mapTip=A.MapLocation(q) end
  f.mapTarget=A.MapLocation and mapTarget or target
  if A.MapLocation and not mapTarget then f.mapTarget=nil end
+ if A.DestinationBackground then A.DestinationBackground(f,f.mapTarget) end
  f.mapButton:SetEnabled(f.mapTarget and f.mapTarget.pin~=nil or false)
  f.mapButton.tip=f.mapTarget and ("Navigate\n"..(mapTip or "Current quest destination")) or (mapTip or "Destination unavailable")
  local artworkHeight=A.UpdateLocationArtwork(f.locationArtwork,q,mapTarget,mapTip)
@@ -485,7 +514,9 @@ local function details()
  end
  -- The map fallback promises directions. Keep them visible alongside the
  -- original quest text, including uncertain pickups that cannot be routed.
- if current and (not mapTarget or phase=="check" or phase=="blocked" or phase=="unavailable") then
+ local currentRecord=current and ((A.walkthroughs or {})[current.id] or current)
+ local mechanicDirections=currentRecord and (phase=="active" or phase=="packed") and currentRecord.objectiveInstructions
+ if current and (mechanicDirections or not mapTarget or phase=="check" or phase=="blocked" or phase=="unavailable") then
   local guidance
   if A.WalkStep and A.StepContext and (phase=="check" or phase=="blocked" or phase=="unavailable") then
    local step,state,note=A.WalkStep(q)
@@ -536,8 +567,16 @@ function A.QuestListProgress(quests)
  end
  return ready,#quests
 end
+function A.UpdateDungeonActions()
+ local f=A.window
+ if not f or not f.listActions then return end
+ local ready=A.db.dungeon and A.DungeonSummary(A.PreparationSummary(A.db.dungeon))=="Ready for dungeon"
+ f.listActions:SetShown(not f.compactQuestPage and ready==true)
+end
 function A.Refresh()
+ if A.window and A.window.navigationCompact then return end
  local f=A.window; if not f or not f:IsShown() then return end
+ A.UpdateDungeonActions()
  local visible={}
  for _,q in ipairs(A.quests) do if A.Matches(q) then visible[#visible+1]=q end end
  table.sort(visible,function(a,b)
@@ -749,8 +788,9 @@ function A.Refresh()
   local c=A.PreparationSummary(b.dungeon)
   local remaining=c.total-c.done-c.skipped
   local status=A.DungeonSummary(c)
-  b:SetText(b.dungeon..(status~="" and ("\n"..status) or ""))
-  b:GetFontString():SetTextColor(b.dungeon==A.db.dungeon and 1 or 0.8,b.dungeon==A.db.dungeon and 0.82 or 0.8,0.65)
+  b:SetText(b.dungeon)
+  b.readinessLabel:SetText(c.total==0 and "Nothing to do" or status)
+  b:GetFontString():SetTextColor(1,b.dungeon==A.db.dungeon and 0.82 or 0.9,0.65)
  end
  details()
 end
@@ -834,7 +874,7 @@ function A.ShowCompactQuestPage(show)
  local visible=not A.db.detailsCollapsed or f.compactQuestPage
  f.listScroll:SetShown(not f.compactQuestPage)
  f.heading:SetShown(not f.compactQuestPage)
- f.listActions:SetShown(not f.compactQuestPage)
+ A.UpdateDungeonActions()
  f.detailScroll:SetShown(visible)
  f.detailTitle:SetShown(visible)
  f.metadata:SetShown(visible and selected~=nil)
@@ -861,9 +901,9 @@ function A.SetDetailsCollapsed(collapsed,keepPosition)
  f.detailDivider:SetShown(not collapsed)
  if f.linkPanel then f.linkPanel:Hide() end
  f.detailsToggle.mark:SetText(collapsed and ">" or "<")
- f.headerTitle:SetFont("Fonts\\FRIZQT__.TTF",collapsed and 15 or 21,"")
- f.headerTitle:SetWidth(collapsed and 150 or 350)
- f.search:SetWidth(collapsed and 120 or 210)
+ f.headerTitle:SetFont("Fonts\\FRIZQT__.TTF",15,"")
+ f.headerTitle:SetWidth(collapsed and 140 or 350)
+ f.search:SetWidth(collapsed and 90 or 210)
  f.searchHint:SetWidth(collapsed and 130 or 220)
  f.searchHint:SetText(collapsed and "Search quests" or "Search quest, dungeon, NPC or ID")
  A.ShowCompactQuestPage(false)
@@ -880,8 +920,10 @@ function A.CreateWindow()
  headerBase:SetPoint("TOPLEFT",12,-12); headerBase:SetPoint("TOPRIGHT",-12,-12); headerBase:SetHeight(58); headerBase:SetColorTexture(0.055,0.035,0.02,1)
  local header=f:CreateTexture(nil,"BACKGROUND",nil,3)
  header:SetAllPoints(headerBase); header:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background"); header:SetVertexColor(0.65,0.48,0.3,1)
+ f.navigationChrome={parchment,headerBase,header}
  local headerLine=f:CreateTexture(nil,"ARTWORK")
  headerLine:SetPoint("TOPLEFT",12,-69); headerLine:SetPoint("TOPRIGHT",-12,-69); headerLine:SetHeight(1); headerLine:SetColorTexture(0.65,0.44,0.16,0.85)
+ f.navigationChrome[#f.navigationChrome+1]=headerLine
  for _,x in ipairs({218,593}) do
   local divider=f:CreateTexture(nil,"ARTWORK"); divider:SetColorTexture(0.35,0.23,0.10,0.35); divider:SetSize(1,556); divider:SetPoint("TOPLEFT",x,-75)
   if x==593 then f.detailDivider=divider end
@@ -890,7 +932,7 @@ function A.CreateWindow()
  f:SetScript("OnDragStart",function(self) self:StartMoving() end); f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing(); local p,_,rp,x,y=self:GetPoint(); A.db.position={p,rp,x,y} end)
  if A.db.position then local p=A.db.position; f:ClearAllPoints(); f:SetPoint(p[1],UIParent,p[2],p[3],p[4]) end
  tinsert(UISpecialFrames,"DungeonGuideForeverWindow")
- local title=text(f,21,23,-27,402); title:SetText("Dungeon Questie"); title:SetTextColor(1,0.82,0.35); title:SetShadowOffset(1,-1)
+ local title=text(f,15,23,-27,402); title:SetText("Dungeon Questie"); title:SetTextColor(1,0.82,0.35); title:SetShadowOffset(1,-1)
  f.headerTitle=title
  local close=flatWindowControl(f,"×","Close Dungeon Questie",function() f:Hide() end)
  f.close=close
@@ -930,9 +972,7 @@ function A.CreateWindow()
  local miniClose=flatWindowControl(mini,"×","Close minimized journal",function() mini:Hide() end); miniClose:SetPoint("TOPRIGHT",-4,-3)
  miniClose:SetScript("OnClick",function() mini:Hide() end); mini:Hide()
  f.resize=CreateFrame("Button",nil,f); f.resize:SetSize(22,22); f.resize:SetPoint("BOTTOMRIGHT",-5,5)
- f.resize:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
  f.resize:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
- f.resize:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
  f.resize:SetScript("OnMouseDown",function(self,mouse)
   if mouse~="LeftButton" then return end
   local parentScale=UIParent:GetEffectiveScale()
@@ -964,9 +1004,13 @@ function A.CreateWindow()
   b:GetNormalTexture():SetTexCoord(0,1,0.2,0.8); b:GetPushedTexture():SetTexCoord(0,1,0.2,0.8)
   b:GetNormalTexture():SetVertexColor(0.55,0.55,0.55); b:GetPushedTexture():SetVertexColor(0.8,0.7,0.5)
   b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
-  b:GetFontString():SetShadowOffset(1,-1)
-  b:SetHeight(54); b:GetFontString():SetFont("Fonts\\FRIZQT__.TTF",11,""); b:GetFontString():SetWidth(122)
-  b:GetFontString():ClearAllPoints(); b:GetFontString():SetPoint("RIGHT",-5,0)
+  b:GetFontString():SetShadowOffset(2,-2)
+  b:SetHeight(54); b:GetFontString():SetFont("Fonts\\FRIZQT__.TTF",11,"OUTLINE"); b:GetFontString():SetWidth(122)
+  b:GetFontString():ClearAllPoints(); b:GetFontString():SetPoint("RIGHT",-5,6)
+  b.readinessLabel=b:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+  b.readinessLabel:SetFont("Fonts\\FRIZQT__.TTF",10,"")
+  b.readinessLabel:SetWidth(122); b.readinessLabel:SetPoint("TOP",b:GetFontString(),"BOTTOM",0,-3)
+  b.readinessLabel:SetTextColor(0.8,0.8,0.65)
   b.dungeon=d; dungeonButtons[i]=b
   b.findGroup=button(dc,"Find Group",178,0,-(i-1)*86-55,function() A.FindGroup(d) end)
   b.findGroup:SetScript("OnEnter",function(self) GameTooltip:SetOwner(self,"ANCHOR_RIGHT"); GameTooltip:AddLine("Find players for "..d,1,0.82,0.35,true); GameTooltip:Show() end)
@@ -989,7 +1033,7 @@ function A.CreateWindow()
   {mode="LFG",icon="INV_Misc_GroupLooking",tip="LFG: find a dungeon group"},
   {mode="LFM",icon="INV_Misc_GroupNeedMore",tip="LFM: recruit for this dungeon"},
   {mode="matches",icon="INV_Misc_Spyglass_03",tip="Recent LFG/LFM chat matches"},
-  {mode="settings",icon="Trade_Engineering",tip="Chat and recruitment settings"}}) do
+  {mode="settings",icon="Trade_Engineering",tip="Settings"}}) do
   local mode=entry.mode
   local b=iconButton(f.listActions,entry.tip,"Interface\\Icons\\"..entry.icon,(i-1)*35,0,function(self) GameTooltip:Hide(); A.OpenDungeonChatAction(mode,self) end)
   if mode=="quests" then
@@ -1081,13 +1125,17 @@ function A.CreateWindow()
  -- Global mouse events also reach us when a child (map, reward, or scroll area) owns the click.
  f.backMouseWatcher=CreateFrame("Frame")
  f.backMouseWatcher:RegisterEvent("GLOBAL_MOUSE_UP")
- f.backMouseWatcher:SetScript("OnEvent",function(_,_,mouseButton)
+ f.backMouseWatcher:SetScript("OnEvent",function(_, _fdEvent, mouseButton)
+    if _G.ForeverDebugLog then _G.ForeverDebugLog.Event(_fdAddon, "Window.lua", _fdEvent) end
+
   if mouseButton=="RightButton" and f:IsShown() and f.compactQuestPage and f:IsMouseOver() then backToList() end
  end)
  f:SetScript("OnUpdate",function() A.UpdateTargetAction(f) end)
  f:SetScript("OnShow",function() A.minimizedWindow:Hide(); A.Scan(); A.RevealSelectedDungeon(); f.listScroll:SetVerticalScroll(0) end)
+ f.nearestQuest=iconButton(f,"Nearest quest pickups and hand-ins","Interface\\Icons\\INV_Misc_Spyglass_01",0,0,function() A.NearestQuest.Open() end)
+ f.nearestQuest.tip="Nearby quests\nShow the eight closest quest pickups or ready hand-ins."
  local previous=f.detailsToggle
- for _,control in ipairs({f.locationsToggle,f.routeToggle,f.export}) do
+ for _,control in ipairs({f.locationsToggle,f.routeToggle,f.nearestQuest,f.export}) do
   control:ClearAllPoints(); control:SetPoint("RIGHT",previous,"LEFT",-8,0); previous=control
  end
  f.search:ClearAllPoints(); f.search:SetPoint("RIGHT",previous,"LEFT",-16,0)

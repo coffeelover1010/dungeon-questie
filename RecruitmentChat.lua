@@ -1,3 +1,5 @@
+-- ForeverDebugLog event tracing (names only; throttled).
+local _fdAddon = ...
 local _,A=...
 local R={matches={},pending={},autoAttempts={}}; A.ChatRecruitment=R
 local defaults={LFG="LFG {dungeon}{plan}{full}",LFM="LFM +{slots} {roles} - {dungeon}{plan}{full}",guild="Anyone for {dungeon}{plan}{full}?"}
@@ -87,7 +89,11 @@ function R.Observe(event,message,sender)
  if not s.watch and not s.autoInvite then return end
  if #message>1024 or #sender>80 then return end
  local words=normalized(message)
+ -- A short role offer is a direct request only in a private whisper.
+ local offeredRole=message:lower():match("^%s*%+%s*(%a+)%s*$")
+ local roleRequest=whisper and ({dps=true,dd=true,damage=true,tank=true,healer=true,heal=true,heals=true})[offeredRole or ""]
  local request=words==" inv " or words==" invite " or words==" inv pls " or words==" invite please "
+ request=request or roleRequest
  local explicit=R.MatchesDungeon(message,dungeon) and (words:find(" inv ",1,true) or words:find(" invite ",1,true)) and not words:find(" dont ",1,true) and not words:find(" no ",1,true) and not words:find(" not ",1,true)
  local negative=words:find(" dont ",1,true) or words:find(" no ",1,true) or words:find(" not ",1,true)
  local recruiting=words:find(" lfm ",1,true)
@@ -112,7 +118,9 @@ function R.Observe(event,message,sender)
 end
 local watcher=CreateFrame("Frame")
 for _,event in ipairs({"CHAT_MSG_CHANNEL","CHAT_MSG_GUILD","CHAT_MSG_SAY","CHAT_MSG_YELL","CHAT_MSG_WHISPER","ADDON_ACTION_BLOCKED","ADDON_ACTION_FORBIDDEN"}) do watcher:RegisterEvent(event) end
-watcher:SetScript("OnEvent",function(_,event,message,sender)
+watcher:SetScript("OnEvent",function(_, event, message, sender)
+    if _G.ForeverDebugLog then _G.ForeverDebugLog.Event(_fdAddon, "RecruitmentChat.lua", event) end
+
  if event=="ADDON_ACTION_BLOCKED" or event=="ADDON_ACTION_FORBIDDEN" then if R.inviting then R.blocked=true end; return end
  R.Observe(event,message,sender)
 end)
@@ -160,7 +168,7 @@ function R.ShowSettings()
  local s=R.Settings()
  if not settingsFrame then
   local f=CreateFrame("Frame","DungeonQuestieChatSettings",UIParent,"BackdropTemplate"); settingsFrame=f; R.settingsFrame=f
-  f:SetSize(560,480); f:SetPoint("CENTER"); f:SetFrameStrata("FULLSCREEN_DIALOG"); f:SetFrameLevel(200)
+  f:SetSize(560,630); f:SetPoint("CENTER"); f:SetFrameStrata("FULLSCREEN_DIALOG"); f:SetFrameLevel(200)
   f:EnableMouse(true); f:SetClampedToScreen(true); f:SetMovable(true); f:RegisterForDrag("LeftButton")
   f:SetScript("OnDragStart",function(self) self:StartMoving() end); f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
   f:SetBackdrop({bgFile="Interface\\DialogFrame\\UI-DialogBox-Background",edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tile=true,tileSize=32,edgeSize=32,insets={left=8,right=8,top=8,bottom=8}})
@@ -172,8 +180,11 @@ function R.ShowSettings()
    if light then t:SetTextColor(1,0.82,0.35) else t:SetTextColor(0.22,0.15,0.09) end
    return t
   end
-  label("Chat and recruitment",-23,17,true)
-  label("Dungeon Questie",-49,11,true):SetTextColor(0.82,0.77,0.65)
+  local headerBase=f:CreateTexture(nil,"BACKGROUND",nil,2)
+ headerBase:SetPoint("TOPLEFT",12,-12); headerBase:SetPoint("TOPRIGHT",-12,-12); headerBase:SetHeight(58); headerBase:SetColorTexture(0.055,0.035,0.02,1)
+ local header=f:CreateTexture(nil,"BACKGROUND",nil,3)
+ header:SetAllPoints(headerBase); header:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background"); header:SetVertexColor(0.65,0.48,0.3,1)
+ label("Settings",-27,15,true):SetShadowOffset(1,-1)
   label("Message fields: "..R.ColorTemplate("{dungeon} {slots} {roles} {plan} {full}"),-87,11)
   f.boxes={}
   for i,key in ipairs({"LFG","LFM","guild","roles"}) do
@@ -228,18 +239,25 @@ function R.ShowSettings()
   section("CHAT AND INVITATIONS",-307)
   f.watch=checkbox("Chat matches",25,-334,247,function() local opts=R.Settings(); opts.watch=not opts.watch; f.refresh() end)
   f.auto=checkbox("Auto-invite matching players",282,-334,253,function() local opts=R.Settings(); opts.autoInvite=not opts.autoInvite; if opts.autoInvite then R.Start(A.db.dungeon) else R.active=nil end; f.refresh() end)
-  label("Invites matching whispers, LFG chat and ready players while enabled.",-367,10)
-  section("READY-PLAYER DISCOVERY",-390)
-  f.findPlayers=checkbox("Find ready players",25,-417,247,function() if A.PartyDiscovery then A.PartyDiscovery.SetEnabled(R.Settings().findPlayers==false); f.refresh() end end)
-  f.available=checkbox("Advertise when ready",282,-417,253,function() if A.PartyDiscovery then A.PartyDiscovery.ToggleAvailable(); f.refresh() end end)
-  label("Advertising waits until all included quest chains are dungeon-ready.",-450,10)
-  button("x",510,-21,28,function() f:Hide() end,true)
+  label("Invites matching whispers, LFG chat and available players while enabled.",-367,10)
+  section("PLAYER DISCOVERY",-390)
+  f.findPlayers=checkbox("Find players",25,-417,247,function() if A.PartyDiscovery then A.PartyDiscovery.SetEnabled(R.Settings().findPlayers==false); f.refresh() end end)
+  f.available=checkbox("Available for selected dungeon",282,-417,253,function() if A.PartyDiscovery then A.PartyDiscovery.ToggleAvailable(); f.refresh() end end)
+  label("Find players for the selected dungeon, regardless of quest progress.",-450,10)
+  section("DUNGEON QUESTS",-477)
+  f.autoAccept=checkbox("Auto-accept dungeon quests",25,-504,510,function() A.db.autoAcceptDungeonQuests=not A.db.autoAcceptDungeonQuests; f.refresh() end)
+  label("Includes known prerequisites for all dungeons. Hold Shift to pause.",-537,10)
+  f.autoShare=checkbox("Auto-share dungeon quests",25,-559,510,function() A.SetAutoShareDungeonQuests(not A.db.autoShareDungeonQuests); f.refresh() end)
+  label("Share on acceptance or party joins. Hold Shift to pause sharing.",-592,10)
+  A.WindowClose(f)
   f:SetScript("OnHide",function() for _,box in pairs(f.boxes) do box:ClearFocus() end end)
   f.refresh=function()
    local opts=R.Settings()
    f.watch:SetChecked(opts.watch==true); f.auto:SetChecked(opts.autoInvite==true)
    f.findPlayers:SetChecked(opts.findPlayers~=false)
    f.available:SetChecked(opts.available~=false)
+   f.autoAccept:SetChecked(A.db.autoAcceptDungeonQuests==true)
+   f.autoShare:SetChecked(A.db.autoShareDungeonQuests==true)
   end
   if UISpecialFrames then table.insert(UISpecialFrames,"DungeonQuestieChatSettings") end
  end

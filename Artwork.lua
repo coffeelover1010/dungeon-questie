@@ -73,6 +73,7 @@ function A.UpdateLocationArtwork(f,q,target,tip)
    for i=1,cols*rows do if not textures[i] or textures[i]==0 then complete=false end end
    if complete then
     local scale=math.min(300/layer.layerWidth,150/layer.layerHeight)
+    f.explorationLayer=layer; f.explorationScale=scale
     f.artWidth=layer.layerWidth*scale; f.artHeight=layer.layerHeight*scale
     f.artLeft=(300-f.artWidth)/2
     for row=1,rows do for col=1,cols do
@@ -91,6 +92,7 @@ function A.UpdateLocationArtwork(f,q,target,tip)
   end
   if not f.loaded then for _,t in ipairs(f.tiles) do t:Hide() end end
  end
+ A.DrawExploredMap(f,f.loaded and map or nil,f.explorationLayer,f.explorationScale,0,0,f.artLeft or 0,0,f.artWidth or 300,f.artHeight or 150,"ARTWORK",1)
  f.marker:Hide()
  if p then
   local label=p.zone..string.format("  %.1f, %.1f",p.x,p.y)
@@ -104,4 +106,41 @@ function A.UpdateLocationArtwork(f,q,target,tip)
  end
  f:SetHeight(f.loaded and 190 or 44)
  return (f.loaded and 190 or 44)+10
+end
+
+-- Match Blizzard's exploration tiles, including power-of-two edge padding.
+function A.DrawExploredMap(f,map,layer,scale,ox,oy,left,top,width,height,drawLayer,sublevel)
+ f.exploredTiles=f.exploredTiles or {}
+ for _,t in ipairs(f.exploredTiles) do t:Hide() end
+ if not map or not layer then return end
+ local explored=A.Safe(C_MapExplorationInfo and C_MapExplorationInfo.GetExploredMapTextures,map)
+ local used=0
+ for _,info in ipairs(type(explored)=="table" and explored or {}) do
+  if not info.isShownByMouseOver and type(info.fileDataIDs)=="table" and info.textureWidth and info.textureHeight and info.offsetX and info.offsetY then
+   local cols=math.ceil(info.textureWidth/layer.tileWidth)
+   local rows=math.ceil(info.textureHeight/layer.tileHeight)
+   if cols*rows<=256 then
+    for row=1,rows do for col=1,cols do
+     local pw=math.min(layer.tileWidth,info.textureWidth-(col-1)*layer.tileWidth)
+     local ph=math.min(layer.tileHeight,info.textureHeight-(row-1)*layer.tileHeight)
+     local fw,fh=layer.tileWidth,layer.tileHeight
+     if col==cols then fw=16; while fw<pw do fw=fw*2 end end
+     if row==rows then fh=16; while fh<ph do fh=fh*2 end end
+     local x=ox+(info.offsetX+(col-1)*layer.tileWidth)*scale
+     local y=oy+(info.offsetY+(row-1)*layer.tileHeight)*scale
+     local l,t,r,b=math.max(0,x),math.max(0,y),math.min(width,x+pw*scale),math.min(height,y+ph*scale)
+     local file=info.fileDataIDs[(row-1)*cols+col]
+     if file and file~=0 and r>l and b>t then
+      used=used+1
+      local texture=f.exploredTiles[used] or f:CreateTexture(nil,drawLayer,nil,sublevel)
+      f.exploredTiles[used]=texture
+      texture:SetTexture(file); texture:ClearAllPoints()
+      texture:SetPoint("TOPLEFT",f,"TOPLEFT",left+l,-top-t); texture:SetSize(r-l,b-t)
+      texture:SetTexCoord((l-x)/(fw*scale),(r-x)/(fw*scale),(t-y)/(fh*scale),(b-y)/(fh*scale))
+      texture:Show()
+     end
+    end end
+   end
+  end
+ end
 end

@@ -1,3 +1,5 @@
+-- ForeverDebugLog event tracing (names only; throttled).
+local _fdAddon = ...
 local name,A=...
 local icons
 function A.SetMinimapShown(shown)
@@ -6,7 +8,9 @@ function A.SetMinimapShown(shown)
 end
 local events=CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent",function(self)
+events:SetScript("OnEvent",function(self, _fdEvent)
+    if _G.ForeverDebugLog then _G.ForeverDebugLog.Event(_fdAddon, "Minimap.lua", _fdEvent) end
+
  self:UnregisterEvent("PLAYER_LOGIN")
  if not A.db then return end
  icons=LibStub("LibDBIcon-1.0")

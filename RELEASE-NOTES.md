@@ -1,3 +1,14 @@
+## 0.2.9 - 28 November 2026
+
+- Added nearest quest pickups and ready hand-ins, including prerequisite steps and persistent picked-up status.
+- Added optional per-character dungeon quest auto-accept and party auto-share, with Shift pauses.
+- Improved compact destination maps, zoom, player and pickup markers, and travel hints.
+- Corrected dungeon readiness for inside objectives, hand-ins and item-start pickups, with further Uldaman and Alcaz quest guidance.
+- Updated player discovery and recruitment, including short private role offers and discovery independent of quest readiness.
+- Added optional debug logging integration and refined journal controls.
+
+Requires QuestieDB. Forever Button Controls, Shortest Path and TomTom remain optional. Offline checks do not verify live server behavior or rendering.
+
 # 0.2.8 — 24 November 2026
 
 - Improve pickup instructions with recorded zones, item starters and drop sources, clearer requirements, and dungeon-entrance approaches where exact inside locations are unavailable.

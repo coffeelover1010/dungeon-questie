@@ -1,3 +1,5 @@
+-- ForeverDebugLog event tracing (names only; throttled).
+local _fdAddon = ...
 local CreateFrame = ForeverButtonControls and ForeverButtonControls:Factory("DungeonGuideForever","Dungeon Questie","Recruit",false) or function(...) return _G.CreateFrame(...) end
 local _, A = ...
 local R={classes={"WARRIOR","PALADIN","HUNTER","ROGUE","PRIEST","SHAMAN","MAGE","WARLOCK","DRUID"},contacted={},offsets={}}
@@ -145,9 +147,13 @@ function R:Create()
  f:SetBackdrop({bgFile="Interface\\DialogFrame\\UI-DialogBox-Background",edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tile=true,tileSize=32,edgeSize=24,insets={left=6,right=6,top=6,bottom=6}})
  f:EnableMouse(true); f:SetMovable(true); f:RegisterForDrag("LeftButton")
  f:SetScript("OnDragStart",f.StartMoving); f:SetScript("OnDragStop",f.StopMovingOrSizing)
- label(f,16,16,-16,375):SetText("Build your group")
- f.title=label(f,12,16,-41,405)
- local close=CreateFrame("Button",nil,f,"UIPanelCloseButton"); close:SetPoint("TOPRIGHT",-4,-4)
+ local headerBase=f:CreateTexture(nil,"BACKGROUND",nil,2)
+ headerBase:SetPoint("TOPLEFT",12,-12); headerBase:SetPoint("TOPRIGHT",-12,-12); headerBase:SetHeight(58); headerBase:SetColorTexture(0.055,0.035,0.02,1)
+ local header=f:CreateTexture(nil,"BACKGROUND",nil,3)
+ header:SetAllPoints(headerBase); header:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background"); header:SetVertexColor(0.65,0.48,0.3,1)
+ local heading=label(f,15,23,-27,365); heading:SetText("Build your group"); heading:SetTextColor(1,0.82,0.35); heading:SetShadowOffset(1,-1)
+ f.title=label(f,12,16,-41,405); f.title:Hide()
+ A.WindowClose(f)
  label(f,11,16,-78,48):SetText("Levels")
  local function levelBox(x)
   local box=CreateFrame("EditBox",nil,f,"InputBoxTemplate"); box:SetSize(40,23); box:SetPoint("TOPLEFT",x,-72); box:SetAutoFocus(false); box:SetNumeric(true); box:SetMaxLetters(3)
@@ -222,7 +228,9 @@ function A.OpenRecruit(dungeon,activities)
 end
 local events=CreateFrame("Frame")
 for _,event in ipairs({"LFG_LIST_SEARCH_RESULTS_RECEIVED","LFG_LIST_SEARCH_RESULT_UPDATED","LFG_LIST_SEARCH_FAILED","GROUP_ROSTER_UPDATE","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","ADDON_ACTION_BLOCKED","ADDON_ACTION_FORBIDDEN"}) do events:RegisterEvent(event) end
-events:SetScript("OnEvent",function(_,event)
+events:SetScript("OnEvent",function(_, event)
+    if _G.ForeverDebugLog then _G.ForeverDebugLog.Event(_fdAddon, "Recruit.lua", event) end
+
  if R.sending and (event=="ADDON_ACTION_BLOCKED" or event=="ADDON_ACTION_FORBIDDEN") then R.blocked=true end
  -- Run after Blizzard has updated the browser's search state.
  if R.frame and R.frame:IsShown() then C_Timer.After(0,function() R:Refresh() end) end

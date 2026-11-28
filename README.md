@@ -2,7 +2,9 @@
 
 Requires **QuestieDB**. **Forever Button Controls** is optional.
 
-Version **0.2.8** — 24 November 2026. A focused dungeon quest journal with current-step cards, destination maps, quest chat links and copyable progress exports.
+The header **spyglass** opens the eight closest available quest pickups, including prerequisites, with each quest's level beside its name. There is no quest-level cutoff: pickup requirements determine eligibility. Closest quests excludes dungeons when you exceed their client-suggested maximum level. Shared quests remain if another associated dungeon qualifies; unknown dungeon ranges remain visible. Click a row to open details; grey **!** means to pick up; gold **!** means picked up. Picked-up quests remain eligible after reload or refresh, ranked by their pickup location until turned in. Results stay in place while collecting, and **Refresh** at the top rebuilds the list from your current position. Shared prerequisites appear once. Distance is approximate straight-line proximity on the same continent, with a current-zone-only fallback if world coordinates are unavailable. Unknown, blocked and unmapped pickups are excluded; recorded eligibility does not guarantee a live NPC offer.
+
+Version **0.2.9** — 28 November 2026. A focused dungeon quest journal with current-step cards, destination maps, quest chat links and copyable progress exports.
 
 
 Compact mode opens quests as individual pages with a flat back button. Quest details use original quest-log text or database objective text, with direct destination navigation beneath the map. The journal stays visible during combat; protected updates resume afterward.
@@ -189,9 +191,8 @@ short names; these are not claimed to be universal community standards. Full nam
 remain in menus and the discovery protocol. Quest shares start with `ZF quests:`
 and contain only quest links on continuation messages, still requiring one click per message.
 
-Discovery is enabled by default; turn off **Find ready players** in `/dungeons settings`
-to stop its timer, sends and channel membership. Availability and quest readiness gate
-advertising. Only solo players and party leaders advertise, with fewer than five
+Discovery is enabled by default; turn off **Find players** in `/dungeons settings`
+to stop its timer, sends and channel membership. Availability gates advertising for the selected dungeon, regardless of quest progress. Only solo players and party leaders advertise, with fewer than five
 members and outside raids. Non-leaders can listen without advertising.
 
 Each advertiser attempts at most one addon packet per transport (guild and the
@@ -217,9 +218,26 @@ When off, matching only records candidates (subject to the separate chat/discove
 settings). Leadership, combat, party space and pending invitations still gate sends.
 Automatic attempts share a five-per-ten-second budget, a five-minute per-name
 cooldown and a bounded 100-name cache across sources. There are no timer retries.
-Discovery still waits for readiness and only reacts when a peer packet arrives.
+Discovery does not require quest readiness and only reacts when a peer packet arrives.
+Short private role offers such as `+ dps`, `+ tank`, and `+ heals` count as invite requests while auto-invite is enabled.
 Offline recruitment check: `uv run --with lupa python tools/check_instant_invites.py`.
 
 Offline regression coverage: `uv run --with lupa python tools/check_party_discovery.py`.
 Live Forever channel support, join/leave notices and performance with many users
 still need testing; offline checks do not establish a lag-free release.
+# Dungeon quest auto-accept
+
+Open `/dungeons settings` (or the journal's Settings button) and enable **Auto-accept dungeon quests**. This per-character option is off by default. When you interact with a quest giver, it selects and accepts offered quests in DQ's dungeon catalogue, including known prerequisites, for all dungeons. Already accepted or completed quests are skipped. Hold **Shift** to pause automatic selection and acceptance. It does not turn quests in or choose rewards. Coverage depends on DQ's known quest IDs.
+
+
+# Dungeon quest auto-share
+
+Enable **Auto-share dungeon quests** in `/dungeons settings`. Off by default and saved per character. Shares eligible catalogue quests and known prerequisites when accepted, when a party member joins, or when enabled in a party. Shares are spaced five seconds apart; Shift and combat pause the queue. Raids are excluded. Each quest is attempted once per party member until they leave or you reload; declines and failed offers are not retried automatically. Sharing uses Blizzard's party-wide offer, so existing members may see another offer when someone new joins. Recipient eligibility and delivery remain controlled by the game.
+
+API reference checked 27 November 2026: Blizzard's [QuestMapQuestOptions_ShareQuest implementation](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/QuestMapFrame.lua) pushes the current quest-log index. The local Forever API documentation also exposes `C_QuestLog.GetLogIndexForQuestID`, `IsPushableQuest` and `IsUnitOnQuest`.
+
+Offline check: `uv run --with lupa python tools/check_auto_share.py`. Live party delivery, recipient dialogs and settings layout still require an in-game check.
+
+The spyglass also has a **Hand-ins** tab: the eight nearest ready hand-ins for DQ quests and their current prerequisites, including outlevelled dungeons. It uses recorded hand-in locations and the same approximate distance ranking as pickups. Unknown locations and other continents are excluded. This list updates as quests are handed in; click a row for details.
+
+Accepted, unfinished dungeon-site objectives count as ready for the trip: Uldaman's Power Stones, Solution to Doom, Agmond's Fate and both Reclaimed Treasures quests; Gnomeregan's Save Techbot's Brain! and Gnogaine. An alert icon explains **Outside** in the quest row and details. Remote pickups, earlier prerequisites and outside hand-ins are not waived. Reviewed 28 November 2026 against the [Uldaman guide](https://www.wowhead.com/forever/guide/uldaman-dungeon-overview-location-rewards) and [Gnomeregan guide](https://www.wowhead.com/forever/guide/gnomeregan-dungeon-overview-location-rewards), with Gnogaine's exterior objective corroborated by the [Gnomeregan quest walkthrough](https://theamazonbasin.com/wiki/index.php/Gnomeregan).

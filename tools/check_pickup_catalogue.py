@@ -39,7 +39,8 @@ for _,profile in ipairs({{"Alliance","Human","WARRIOR"},{"Horde","Orc","WARRIOR"
    end
    local step,phase=A.WalkStep(q)
    if phase=="pickup" or phase=="inside" then
-    assert(text:find("Accept: ",1,true)==1,q.id..": "..text)
+    local drop=A.dungeonDropPickups and A.dungeonDropPickups[step.id]
+    assert(text:find("Accept: ",1,true)==1 or (drop and text:find(drop.instruction,1,true)==1),q.id..": "..text)
     assert(A.DungeonActionBadge(q)=="Interface\\GossipFrame\\AvailableQuestIcon",q.id)
    end
    cards=cards+1

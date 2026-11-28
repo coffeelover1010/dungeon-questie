@@ -1,5 +1,5 @@
 {
-  "version": "1.1.5",
+  "version": "1.1.7",
   "flavour": "Forever",
   "contract": 4,
   "fields": {
@@ -3060,6 +3060,7 @@
       "any"
     ],
     "96335": [
+      "minLevel",
       "level",
       "objectives"
     ],
@@ -3278,10 +3279,14 @@
       "objectives"
     ],
     "92069": [
+      "minLevel",
       "level",
       "objectives"
     ],
-    "92067": [],
+    "92067": [
+      "minLevel",
+      "level"
+    ],
     "92066": [
       "minLevel",
       "level",
@@ -3298,10 +3303,12 @@
       "objectives"
     ],
     "87346": [
+      "minLevel",
       "level",
       "objectives"
     ],
     "86798": [
+      "minLevel",
       "level",
       "objectives"
     ],
@@ -3461,16 +3468,16 @@
     ]
   },
   "coverage": {
-    "version": "1.1.5",
+    "version": "1.1.7",
     "flavour": "Forever",
-    "contract": 4,
+    "contract": 5,
     "catalogue": 318,
     "providerFound": 316,
     "missing": [
       3366,
       3911
     ],
-    "positiveMinimum": 313,
+    "positiveMinimum": 316,
     "objectivesText": 307,
     "starters": 303,
     "finishers": 305,

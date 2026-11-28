@@ -29,7 +29,7 @@ C_QuestLog={
  IsComplete=function(id) for _,q in ipairs(log) do if q.questID==id then return q.complete end end return false end
 }
 ''')
-for name in ['Data.lua','Tracking.lua','Map.lua','Artwork.lua','Window.lua']:
+for name in ['Data.lua','WindowStyle.lua','Tracking.lua','Map.lua','Artwork.lua','Window.lua']:
     lua.execute((root/name).read_text(encoding='utf-8'), 'DungeonGuideForever',lua.globals().A)
 lua.execute('''
 A.events.OnEvent(nil,"ADDON_LOADED","DungeonGuideForever"); A.Scan()
@@ -97,7 +97,7 @@ lua.execute('''
 UISpecialFrames={}; tinsert=table.insert
 function IsShiftKeyDown() return false end
 local methods={}
-for _,k in ipairs({"SetHitRectInsets","SetShadowOffset","SetAlpha","SetAtlas","SetTexCoord","SetNormalTexture","SetPushedTexture","SetHighlightTexture","SetDisabledTexture","SetFont","SetPoint","ClearAllPoints","SetJustifyH","SetJustifyV","SetTextColor","SetFrameStrata","SetClampedToScreen","SetBackdrop","SetBackdropColor","SetBackdropBorderColor","EnableMouse","SetMovable","RegisterForDrag","StartMoving","StopMovingOrSizing","SetAutoFocus","SetMaxLetters","ClearFocus","SetAllPoints","SetTexture","SetDesaturated","SetVertexColor","SetChecked","SetColorTexture","SetVerticalScroll","SetFocus","HighlightText","SetOwner","AddLine","SetHyperlink"}) do methods[k]=function() end end
+for _,k in ipairs({"SetHitRectInsets","SetShadowOffset","SetAlpha","SetAtlas","SetTexCoord","SetNormalTexture","SetPushedTexture","SetHighlightTexture","SetDisabledTexture","SetFont","SetPoint","ClearAllPoints","SetJustifyH","SetJustifyV","SetTextColor","SetFrameStrata","SetClampedToScreen","SetBackdrop","SetBackdropColor","SetBackdropBorderColor","EnableMouse","EnableMouseWheel","SetMovable","RegisterForDrag","StartMoving","StopMovingOrSizing","SetAutoFocus","SetMaxLetters","ClearFocus","SetAllPoints","SetTexture","SetDesaturated","SetVertexColor","SetChecked","SetColorTexture","SetVerticalScroll","SetFocus","HighlightText","SetOwner","AddLine","SetHyperlink"}) do methods[k]=function() end end
 function RegisterStateDriver(f,state,condition) f.stateDriver=condition end
 function methods:SetAttribute(k,v) self.attributes=self.attributes or {}; self.attributes[k]=v end
 function methods:GetAttribute(k) return self.attributes and self.attributes[k] end
@@ -132,6 +132,8 @@ function CreateFrame(_,_,p,template)
 end
 function methods:CreateFontString() return CreateFrame() end
 function methods:CreateTexture() return CreateFrame() end
+function methods:CreateMaskTexture() return CreateFrame() end
+function methods:AddMaskTexture(mask) self.mask=mask end
 for _,k in ipairs({"GetNormalTexture","GetPushedTexture","GetHighlightTexture","GetDisabledTexture"}) do methods[k]=function() return CreateFrame() end end
 function methods:GetFontString() self.font=self.font or CreateFrame(); return self.font end
 UIParent=CreateFrame(); UIParent:SetSize(1920,1080); GameTooltip=CreateFrame()

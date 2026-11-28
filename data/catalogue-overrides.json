@@ -1,4 +1,11 @@
 {
+  "96772": {
+    "objectivePin": {"map": 1445, "x": 74.6, "y": 14.6, "zone": "Dustwallow Marsh", "title": "Alcaz Prison entrance building (approximate)", "kind": "entrance"},
+    "objectiveInstructions": "Travel to Alcaz Island off northeast Dustwallow Marsh. The map marks the northern entrance building, approximately 74.6, 14.6; go inside and down the stairs to the prison portal. Inside Alcaz Prison, defeat Blazeroar and loot Zarla's Journal. The marker is the outdoor approach, not the journal's position inside. Return to Archmage Lan'dalock when complete.",
+    "locationSource": "https://www.ratchetreserve.com/dungeons/alcaz-prison",
+    "locationEvidence": "Community entrance-building marker and journal drop directions; exact interior position is not mapped or live-verified. Other community entrance markers vary around the building.",
+    "fieldChecked": "2026-11-28"
+  },
   "3366": {
     "pickup": "Loot the Glowing Shard from Mutanus the Devourer in Wailing Caverns, then right-click it to start the quest.",
     "pickupInside": true,

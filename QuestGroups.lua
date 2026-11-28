@@ -1,3 +1,5 @@
+-- ForeverDebugLog event tracing (names only; throttled).
+local _fdAddon = ...
 local _, A = ...
 local chatNames={
  ["The Hall of Thanes"]="HoT",["Ragefire Chasm"]="RFC",["Ruins of Lordaeron"]="RoL",
@@ -54,7 +56,9 @@ end
 local sendingQuestLink,questLinkBlocked=false,false
 local chatGuard=CreateFrame("Frame")
 chatGuard:RegisterEvent("ADDON_ACTION_BLOCKED"); chatGuard:RegisterEvent("ADDON_ACTION_FORBIDDEN")
-chatGuard:SetScript("OnEvent",function() if sendingQuestLink then questLinkBlocked=true end end)
+chatGuard:SetScript("OnEvent",function(_fdSelf, _fdEvent)
+    if _G.ForeverDebugLog then _G.ForeverDebugLog.Event(_fdAddon, "QuestGroups.lua", _fdEvent) end
+ if sendingQuestLink then questLinkBlocked=true end end)
 function A.SendQuestChatMessage(link,destination)
  if type(link)~="string" or link=="" or #link>255 or link:find("[\r\n]") then A.Print("Use one message of up to 255 bytes."); return false end
  -- Recheck membership and channel identity at click time.

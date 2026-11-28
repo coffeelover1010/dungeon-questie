@@ -16,7 +16,7 @@ for _,q in ipairs(A.quests) do
  assert(instruction=="Active" or instruction=="Ready for dungeon" or instruction=="Objectives finished",q.id.." active instruction")
  A.log[q.id].complete=true
  assert(A.QuestRowStatus(q)=="Objectives finished",q.id.." objectives")
- assert(A.DungeonInstruction(q)=="Objectives finished",q.id.." detail status")
+ assert(A.DungeonInstruction(q)==(A.RunReadiness(q) and "Ready for dungeon" or "Objectives finished"),q.id.." detail status")
  A.log={}; completed[q.id]=true
  assert(A.QuestRowStatus(q)=="Completed",q.id.." turn-in")
  completed={}; A.db.confirmed={}

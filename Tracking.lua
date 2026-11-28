@@ -1,3 +1,5 @@
+-- ForeverDebugLog event tracing (names only; throttled).
+local _fdAddon = ...
 local name, A = ...
 A.byID = {}; A.state = {}; A.log = {}
 for _, q in ipairs(A.quests) do A.byID[q.id] = q end
@@ -88,21 +90,50 @@ function A.ChecklistVisible(q)
  return true
 end
 -- Preparation is separate from quest completion: having a quest is enough.
+-- Reviewed inside-instance chain steps; see READINESS-2026-11-28.md.
+A.insideDungeonSteps={
+ [1198]="Blackfathom Deeps",[2398]="Uldaman",[3523]="Razorfen Downs",
+ [7044]="Maraudon",[4282]="Blackrock Depths",[5122]="Stratholme",
+ [5722]="Ragefire Chasm",[4241]="Blackrock Depths",[4264]="Blackrock Depths",
+ [3981]="Blackrock Depths",[3982]="Blackrock Depths",[3802]="Blackrock Depths",
+ [7046]="Maraudon",[5125]="Stratholme",
+}
 local function handInInside(q)
  local n=(A.walkthroughs or {})[q.id] or q
  -- Existing curated inside destinations: Thaelrid and Daewyn Songblade.
- return q.turninInside or n.turninInside or q.id==1198 or q.id==95772
+ return q.turninInside or n.turninInside or A.insideDungeonSteps[q.id]~=nil or q.id==95772
 end
+-- Uldaman's exterior excavation is part of the dungeon trip. These accepted
+-- objectives can be done on site; this does not waive pickups or remote hand-ins.
+-- Reviewed against the Uldaman quest guide and recorded quest objectives.
+A.dungeonSiteObjectives={
+ [4262]="Blackrock Depths",[3906]="Blackrock Depths",
+ [2418]="Uldaman",[709]="Uldaman",[704]="Uldaman",[1360]="Uldaman",[2342]="Uldaman",
+ [2922]="Gnomeregan",[2926]="Gnomeregan",[721]="Uldaman",[722]="Uldaman",
+}
+local siteHandIns={[721]="Uldaman",[722]="Uldaman"}
+-- Reviewed item-start pickups. These do not waive later remote hand-ins.
+A.dungeonDropPickups={
+ [2198]={dungeon="Uldaman",outside=true,remote=true,instruction="Loot a Shattered Necklace from enemies in and around Uldaman. Right-click it to begin the quest.",warning="Outside\nCan be obtained outside the instance; also drops inside Uldaman."},
+ [7761]={dungeon="Upper Blackrock Spire",outside=true,instruction="Loot Blackhand's Command from the Scarshield Quartermaster outside Blackrock Spire. Right-click it to begin the quest."},
+ [6522]={dungeon="Razorfen Kraul",remote=true,instruction="Loot the Small Scroll from Charlga Razorflank inside Razorfen Kraul. Right-click it to begin the quest."},
+ [6922]={dungeon="Blackfathom Deeps",remote=true,instruction="Loot the Strange Water Globe from Baron Aquanis inside Blackfathom Deeps. Right-click it to begin the quest."},
+ [5089]={dungeon="Lower Blackrock Spire",remote=true,instruction="Loot General Drakkisath's Command from Overlord Wyrmthalak inside Lower Blackrock Spire. Right-click it to begin the quest."},
+}
 function A.RunReadiness(q)
  if A.Completed(q.id)==true then return false,"Already completed." end
  local location=(A.walkthroughs or {})[q.id] or q
  if A.log[q.id] then
+  if A.dungeonDropPickups[q.id] and A.dungeonDropPickups[q.id].remote then return false,"Take the quest-starting item to its recipient outside the dungeon." end
   local supplies=A.MissingPreparationItems and A.MissingPreparationItems(q)
   if supplies then return false,supplies end
   if A.log[q.id].complete then
+   if siteHandIns[q.id] then return true,"Turn in outside at the Uldaman site: "..(q.name or "Quest") end
    if handInInside(q) then return true,"Turn in inside: "..(q.name or "Quest") end
    return false,"Objectives complete — turn in outside the dungeon or check the hand-in location."
   end
+  if A.dungeonSiteObjectives[q.id] then return true,"Continue outside at "..A.dungeonSiteObjectives[q.id]..": "..(q.name or "Quest") end
+  if A.insideDungeonSteps[q.id] then return true,"Continue inside "..A.insideDungeonSteps[q.id]..": "..(q.name or "Quest") end
   if location.dungeonObjective==false then return false,"The remaining task is outside the dungeon; follow your quest log." end
   if q.prerequisiteOnly and location.dungeonObjective~=true then return false,"Finish this prerequisite before entering." end
   return true,"Collected — follow your quest log."
@@ -110,7 +141,16 @@ function A.RunReadiness(q)
  if A.Availability(q.id)~=true and (A.Restriction(q) or (q.minLevel and UnitLevel("player")<q.minLevel)) then return false end
  if A.WalkStep then
   local n,phase,note=A.WalkStep(q)
+  local drop=A.dungeonDropPickups[n.id]
+  if drop and A.InDungeon(q,drop.dungeon) then
+   if (phase=="pickup" or phase=="inside") and not A.log[n.id] then return true,drop.instruction end
+   if drop.remote and (phase=="active" or phase=="ready") then return false,"Take the quest-starting item to its recipient outside the dungeon." end
+  end
   if phase=="inside" then return true,"Pick up inside: "..n.name end
+  if phase=="ready" and siteHandIns[n.id] then
+   return true,"Turn in outside at the Uldaman site: "..n.name
+  end
+  if phase=="pickup" and n.id==722 then return true,"Pick up Amulet of Secrets from Hammertoe at the Uldaman site." end
   if phase=="ready" and handInInside(n) then
    return true,"Turn in inside: "..n.name
   end
@@ -119,7 +159,17 @@ function A.RunReadiness(q)
   local dungeonObjective=n.dungeonObjective
   if dungeonObjective==nil then dungeonObjective=((A.walkthroughs or {})[n.id] or {}).dungeonObjective end
   if dungeonObjective==nil then dungeonObjective=tag and tag.tagID==81 end
-  if phase=="active" and record and dungeonObjective then
+  if phase=="active" and A.log[n.id] and not A.log[n.id].complete and A.dungeonSiteObjectives[n.id] and A.InDungeon(q,A.dungeonSiteObjectives[n.id])
+   and not (A.MissingPreparationItems and A.MissingPreparationItems(n)) then
+   return true,"Continue outside at "..A.dungeonSiteObjectives[n.id]..": "..n.name
+  end
+  local inside=A.insideDungeonSteps[n.id]
+  if phase=="active" and inside and A.InDungeon(q,inside) and A.log[n.id]
+   and not (A.MissingPreparationItems and A.MissingPreparationItems(n)) then
+   return true,"Continue inside "..inside..": "..n.name
+  end
+  if phase=="active" and record and dungeonObjective
+   and not (A.MissingPreparationItems and A.MissingPreparationItems(n)) then
    for _,d in ipairs(q.dungeons) do
     if A.InDungeon(record,d) then return true,"Continue inside: "..n.name end
    end
@@ -219,6 +269,7 @@ function A.ReadLog()
 end
 function A.Scan()
  if not A.db then return end
+ A.mapRevision=(A.mapRevision or 0)+1
  if A.LoadLocations then A.LoadLocations() end
  A.ReadLog()
  local targetInvalid=false
@@ -238,6 +289,7 @@ function A.Scan()
  if A.FinishAcceptedQuestPage then A.FinishAcceptedQuestPage() end
  if A.RefreshPins then A.RefreshPins() end
  if A.RoutePlanner then A.RoutePlanner.Progress() end
+ if A.NearestQuest then A.NearestQuest.Refresh() end
  if A.RaidMarks then A.RaidMarks.Refresh() end
  if A.PartyDiscovery then A.PartyDiscovery.Changed() end
 end
@@ -305,7 +357,9 @@ local function queue()
  if C_Timer and C_Timer.After then C_Timer.After(0.15,function() queued=false; A.Scan() end)
  else queued=false; A.Scan() end
 end
-events:SetScript("OnEvent",function(_,event,arg,arg2)
+events:SetScript("OnEvent",function(_, event, arg, arg2)
+    if _G.ForeverDebugLog then _G.ForeverDebugLog.Event(_fdAddon, "Tracking.lua", event) end
+
  if event=="ADDON_LOADED" then
   if arg~=name then return end
   DungeonGuideForeverDB=DungeonGuideForeverDB or {}

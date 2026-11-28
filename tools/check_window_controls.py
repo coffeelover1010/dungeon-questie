@@ -33,7 +33,13 @@ local target=f.targetAction
 assert(target:GetParent()==UIParent and f.template=="BackdropTemplate")
 assert(target.stateDriver=="[combat] combat; peace")
 assert(target.OnClick==target.secureClick)
-assert(target.PostClick==nil)
+assert(type(target.PostClick)=="function")
+local previousMarks=A.RaidMarks
+local marked
+A.RaidMarks={MarkSelected=function(macro) marked=macro end}
+target.PostClick(target)
+assert(marked=="/targetexact Test")
+A.RaidMarks=previousMarks
 assert(f:IsShown() and not mini:IsShown())
 local before=f.scale
 function InCombatLockdown() return true end

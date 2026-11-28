@@ -31,8 +31,8 @@ C_ChatInfo={RegisterAddonMessagePrefix=function(prefix) assert(prefix==D.prefix)
  SendAddonMessage=function(prefix,payload,kind,target) sends[#sends+1]={payload=payload,kind=kind,target=target}; return 0 end}
 SendChatMessage=function() error("Discovery must not send visible chat") end
 InviteUnit=function() error("Discovery must not invite automatically") end
-D.Tick(); assert(#sends==0 and joins==0 and A.db.chatRecruit.findPlayers==true and D.status=="Collecting quests")
-ready=true; D.Tick(); assert(#sends==2 and joins==1 and D.status=="Ready to run")
+D.Tick(); assert(#sends==2 and joins==1 and A.db.chatRecruit.findPlayers==true and D.status=="Available for dungeon")
+ready=true; D.Tick(); assert(#sends==2 and joins==1 and D.status=="Available for dungeon")
 local originalCompleted,originalFinished=A.Completed,A.DungeonWorkFinished
 A.Completed=function() return true end
 assert(not D.Ready(A.db.dungeon),"All completed quests must not advertise a run")
@@ -74,7 +74,7 @@ end
 assert(#sends==4)
 clock=clock+181; assert(#D.List(A.db.dungeon)==0)
 D.ToggleAvailable(); D.Tick(); assert(D.status=="Not available" and #sends==4)
-D.ToggleAvailable(); ready=false; D.Tick(); assert(#sends==4)
+D.ToggleAvailable(); ready=false; D.lastSend=clock; D.Tick(); assert(#sends==4 and D.readyDungeon==A.db.dungeon)
 ready=true; GetNumGroupMembers=function() return 5 end; D.Tick(); assert(#sends==4 and D.status=="Party full")
 GetNumGroupMembers=function() return 1 end
 D.SetEnabled(false); D.Tick(); assert(#sends==4 and channel==0)
